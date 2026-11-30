@@ -4,8 +4,10 @@
     "description": "El Pirry - Comidas Rápidas",
     "require": {
         "php": "^8.2",
+        "barryvdh/laravel-dompdf": "*",
         "google/apiclient": "^2.19",
-        "laravel/framework": "^11.0"
+        "laravel/framework": "^11.0",
+        "phpoffice/phpspreadsheet": "^5.12"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23"

@@ -35,12 +35,12 @@
             <div class="form-pago" v-if="items.length > 0">
                 <label for="formaPago">Método de pago</label>
                 <select id="formaPago" v-model="formaPago">
-                    <option value="efectivo">Efectivo</option>
-                    <option value="tarjeta">Tarjeta</option>
-                    <option value="transferencia">Transferencia</option>
-                    <option value="nequi">Nequi</option>
-                    <option value="daviplata">Daviplata</option>
+                    <option v-if="pagosEnLinea" value="online">💳 Pagar con PayPal o tarjeta</option>
+                    <option value="efectivo">💵 Efectivo al recibir</option>
                 </select>
+                <small v-if="formaPago === 'online'" class="mp-pago-nota">
+                    Te llevaremos a PayPal (el cobro se hace en dólares, al cambio del día). Al aprobarse el pago te enviamos la factura en pesos a tu correo.
+                </small>
             </div>
 
             <!-- Botón de envío del pedido por WhatsApp. Solo LEE el carrito
@@ -60,7 +60,7 @@
 
             <div class="modal-buttons">
                 <button type="button" class="btn-cancel" @click="cerrar()">Seguir comprando</button>
-                <button type="button" class="btn-save" :disabled="procesando" @click="confirmarPedido">✅ Confirmar Pedido</button>
+                <button type="button" class="btn-save" :disabled="procesando" @click="confirmarPedido">{{ formaPago === 'online' ? '💳 Pagar y confirmar' : '✅ Confirmar Pedido' }}</button>
             </div>
         </div>
     </div>
@@ -92,7 +92,9 @@ export default {
             count: 0,
             logueado: false,
             procesando: false,
-            formaPago: 'efectivo',
+            // Solo se ofrece pago en línea si el servidor tiene Wompi configurado.
+            pagosEnLinea: !!window.pagosEnLinea,
+            formaPago: window.pagosEnLinea ? 'online' : 'efectivo',
             pedidoConfirmadoId: null,
         };
     },
@@ -163,6 +165,18 @@ export default {
                     return;
                 }
                 const data = await res.json();
+                if (data.exito && data.checkout_url) {
+                    // Pago en línea: se redirige a la pasarela. El pedido queda
+                    // "pendiente de pago" hasta que PayPal confirme el cobro.
+                    this.toast('Redirigiendo a la pasarela de pago…', 'success');
+                    this.aplicarEstado({ items: [], total: 0, count: 0, logueado: this.logueado });
+                    window.location.href = data.checkout_url;
+                    return;
+                }
+                if (data.exito && data.aviso) {
+                    // Pedido creado pero PayPal no respondió: se paga luego desde "Mis pedidos".
+                    this.toast(data.aviso, 'error');
+                }
                 if (data.exito) {
                     this.toast('¡Pedido #' + data.pedido_id + ' confirmado! 🎉', 'success');
                     this.aplicarEstado({ items: [], total: 0, count: 0, logueado: this.logueado });

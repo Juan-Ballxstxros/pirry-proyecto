@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Usuario;
+use App\Services\PagoService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -77,11 +78,26 @@ class OperacionesController extends Controller
 
         $estadoAnterior = $pedido->estado;
 
+        // Un pedido de pago en línea NO se prepara ni se entrega hasta que el pago esté aprobado.
+        if ($pedido->esPagoEnLinea() && ! $pedido->estaPagado()
+            && ! in_array($request->estado, ['pendiente', 'cancelado'], true)) {
+            return back()->with('error', 'El pedido '.$pedido->codigo.' es de pago en línea y su pago aún no está aprobado.');
+        }
+
         if ($estadoAnterior !== $request->estado) {
             $pedido->update(['estado' => $request->estado]);
 
             // El cambio queda registrado en el historial con fecha y responsable.
             $pedido->registrarCambioEstado($request->estado, Auth::id(), $estadoAnterior);
+
+            // Pedido entregado y pagado en efectivo/mostrador: se factura y se envía al cliente.
+            if ($request->estado === 'entregado') {
+                try {
+                    app(PagoService::class)->registrarPagoManual($pedido->fresh());
+                } catch (\Throwable $e) {
+                    report($e); // un fallo de facturación no debe bloquear el cambio de estado
+                }
+            }
         }
 
         return back()->with('success', 'Estado del pedido '.$pedido->codigo.' actualizado.');

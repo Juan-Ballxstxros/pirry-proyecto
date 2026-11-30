@@ -116,6 +116,9 @@ window.whatsappConfig = {
   numero: '{{ config('whatsapp.numero_negocio') }}',
 };
 
+// ¿Está configurada la pasarela de pagos (PayPal)? El carrito solo ofrece pago en línea si sí.
+window.pagosEnLinea = @json(app(\App\Services\PayPalService::class)->configurado());
+
 // Puente del carrito: app.js (Vue) define la función real al montar el
 // modal; este fallback evita errores si se hace clic antes de que cargue.
 window.verCarrito = window.verCarrito || function () {};

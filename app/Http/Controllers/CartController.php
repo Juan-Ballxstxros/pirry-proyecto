@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Services\PagoService;
+use App\Services\PayPalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -125,9 +127,19 @@ class CartController extends Controller
         }
 
         // RN-017: toda venta debe incluir al menos un método de pago.
+        // El cliente elige "efectivo" o "online" (pasarela PayPal).
+        // Los valores antiguos se tratan como online.
         $request->validate([
-            'forma_pago' => 'required|in:efectivo,tarjeta,transferencia,nequi,daviplata',
+            'forma_pago' => 'required|in:efectivo,online,tarjeta,transferencia,nequi,daviplata',
         ]);
+
+        $enLinea = $request->forma_pago !== 'efectivo';
+
+        if ($enLinea && ! app(PayPalService::class)->configurado()) {
+            return response()->json([
+                'error' => 'El pago en línea no está disponible por el momento. Puedes elegir pagar en efectivo.',
+            ], 422);
+        }
 
         $total = 0;
         foreach ($cart as $item) {
@@ -138,7 +150,8 @@ class CartController extends Controller
             'id_usuario' => Auth::id(),
             'total' => $total,
             'estado' => Order::ESTADOS[0], // pendiente: el pedido acaba de ser recibido
-            'forma_pago' => $request->forma_pago,
+            'forma_pago' => $enLinea ? 'online' : 'efectivo',
+            'estado_pago' => 'pendiente',
             'fecha' => now(),
         ]);
 
@@ -157,10 +170,24 @@ class CartController extends Controller
 
         session()->forget('carrito');
 
-        return response()->json([
+        $respuesta = [
             'exito' => 'Pedido confirmado',
             'pedido_id' => $pedido->id,
             'total' => $total,
-        ]);
+        ];
+
+        // Pago en línea: el front redirige a la pasarela con esta URL.
+        if ($enLinea) {
+            try {
+                $respuesta['checkout_url'] = app(PagoService::class)->iniciarPagoEnLinea($pedido);
+            } catch (\Throwable $e) {
+                report($e);
+                // El pedido ya existe: puede pagarlo luego desde "Mis pedidos" > "Pagar ahora".
+                $respuesta['aviso'] = 'Tu pedido quedó registrado, pero no pudimos conectar con PayPal. Págalo desde "Mis pedidos".';
+            }
+        }
+
+        return response()->json($respuesta);
     }
 }
+

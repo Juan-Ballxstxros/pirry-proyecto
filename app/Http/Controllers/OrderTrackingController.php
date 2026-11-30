@@ -69,6 +69,13 @@ class OrderTrackingController extends Controller
             'estado' => $pedido->estado,
             'total' => (float) $pedido->total,
             'forma_pago' => $pedido->forma_pago,
+            'forma_pago_label' => $pedido->etiquetaPago(),
+            'estado_pago' => $pedido->estado_pago,
+            // Enlaces que el front muestra solo cuando aplican.
+            'pagar_url' => ($pedido->esPagoEnLinea() && ! $pedido->estaPagado() && $pedido->estado !== 'cancelado')
+                ? route('pagos.pagar', $pedido) : null,
+            'factura_numero' => $pedido->factura_numero,
+            'factura_url' => $pedido->factura_numero ? route('facturas.descargar', $pedido) : null,
             'fecha' => $pedido->fecha?->format('d/m/Y H:i'),
             'productos' => $pedido->items->map(fn ($item) => [
                 'nombre' => $item->producto?->nombre ?? 'Producto eliminado',

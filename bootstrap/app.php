@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'empleado' => \App\Http\Middleware\EmployeeMiddleware::class,
             'auth.session' => \App\Http\Middleware\Authenticate::class,
         ]);
+
+        // Wompi no puede enviar token CSRF; el webhook se autentica con la firma del evento.
+        $middleware->validateCsrfTokens(except: ['wompi/webhook']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // 419 "Página caducada" (token CSRF vencido): en lugar de la página

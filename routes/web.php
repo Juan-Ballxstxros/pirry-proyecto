@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\FacturaController;
+use App\Http\Controllers\PagoController;
 use App\Http\Controllers\OperacionesController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductController;
@@ -61,11 +63,19 @@ Route::get('/api/mis-pedidos', [OrderTrackingController::class, 'api'])
 Route::get('/api/mis-pedidos/{pedido}', [OrderTrackingController::class, 'detalle'])
     ->middleware('auth.session')->name('mis-pedidos.detalle');
 
+// Pagos en línea (Wompi) y facturas.
+Route::middleware('auth.session')->group(function () {
+    Route::get('/pagos/resultado', [PagoController::class, 'resultado'])->name('pagos.resultado');
+    Route::get('/pagos/{pedido}/pagar', [PagoController::class, 'pagar'])->name('pagos.pagar');
+    Route::get('/facturas/{pedido}', [FacturaController::class, 'descargar'])->name('facturas.descargar');
+});
+
 // Panel administrador
 Route::prefix('admin')->middleware(['auth.session', 'admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/estadisticas', [StatsController::class, 'view'])->name('admin.estadisticas.index');
     Route::get('/api/estadisticas', [StatsController::class, 'index'])->name('admin.api.estadisticas');
+    Route::get('/api/estadisticas/exportar', [StatsController::class, 'exportar'])->name('admin.api.estadisticas.exportar');
 
     // Usuarios
     Route::get('/usuarios', [UserController::class, 'index'])->name('admin.usuarios.index');

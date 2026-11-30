@@ -29,12 +29,23 @@ class Order extends Model
         'total',
         'estado',
         'forma_pago',
+        'estado_pago',
+        'pago_referencia',
+        'pago_transaccion_id',
+        'pago_metodo',
+        'pago_fecha',
+        'factura_numero',
+        'factura_fecha',
+        'factura_enviada_at',
         'fecha',
     ];
 
     protected $casts = [
         'total' => 'float',
         'fecha' => 'datetime',
+        'pago_fecha' => 'datetime',
+        'factura_fecha' => 'datetime',
+        'factura_enviada_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -71,6 +82,30 @@ class Order extends Model
         return $this->nombre_cliente ?? $this->usuario?->nombre ?? 'Invitado';
     }
 
+    /** Pedido cobrado por la pasarela (forma_pago = online). */
+    public function esPagoEnLinea(): bool
+    {
+        return $this->forma_pago === 'online';
+    }
+
+    public function estaPagado(): bool
+    {
+        return $this->estado_pago === 'aprobado';
+    }
+
+    /**
+     * Texto de la forma de pago para paneles y listados.
+     * Ej.: "Pago en línea · Aprobado", "Efectivo".
+     */
+    public function etiquetaPago(): string
+    {
+        if ($this->esPagoEnLinea()) {
+            return 'Pago en línea · '.ucfirst($this->estado_pago ?? 'pendiente');
+        }
+
+        return ucfirst($this->forma_pago ?? '—');
+    }
+
     /**
      * Registra un cambio de estado en el historial del pedido.
      */
@@ -85,4 +120,6 @@ class Order extends Model
         ]);
     }
 }
+
+
 

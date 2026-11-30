@@ -175,7 +175,7 @@
                                 </strong>
                             </td>
 
-                            <td>{{ ucfirst($pedido->forma_pago ?? '—') }}</td>
+                            <td>{{ $pedido->etiquetaPago() }}</td>
 
                             <td>
                                 <span class="rp-estado rp-estado-{{ $pedido->estado }}">
@@ -287,7 +287,7 @@
 
                 <div>
                     <small>Forma de pago</small>
-                    <strong>{{ ucfirst($pedido->forma_pago ?? '—') }}</strong>
+                    <strong>{{ $pedido->etiquetaPago() }}</strong>
                 </div>
 
                 <div>

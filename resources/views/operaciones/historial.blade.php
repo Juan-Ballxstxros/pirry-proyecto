@@ -39,7 +39,7 @@
                 @endforeach
             </td>
             <td>${{ number_format($pedido->total, 0, ',', '.') }}</td>
-            <td>{{ ucfirst($pedido->forma_pago ?? '—') }}</td>
+            <td>{{ $pedido->etiquetaPago() }}</td>
             <td><span class="pill pill-estado pill-estado-{{ $pedido->estado }}">{{ ucfirst(str_replace('_', ' ', $pedido->estado)) }}</span></td>
             <td>{{ $pedido->fecha?->format('d/m/Y H:i') }}</td>
         </tr>

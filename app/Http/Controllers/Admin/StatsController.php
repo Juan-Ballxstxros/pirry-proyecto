@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Usuario;
+use App\Services\EstadisticasExportService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -29,20 +30,63 @@ class StatsController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $dias = (int) $request->query('dias', 30);
-        $dias = in_array($dias, [7, 30, 90], true) ? $dias : 30;
+        return response()->json($this->datos($this->dias($request)));
+    }
 
+    /**
+     * Exporta las MISMAS estadísticas de la API a Excel o PDF.
+     *
+     * GET /admin/api/estadisticas/exportar?formato=xlsx|pdf&dias=7|30|90
+     */
+    public function exportar(Request $request, EstadisticasExportService $exportador)
+    {
+        $request->validate([
+            'formato' => 'required|in:xlsx,pdf',
+            'dias' => 'nullable|in:7,30,90',
+        ]);
+
+        $datos = $this->datos($this->dias($request));
+        $nombre = 'estadisticas-elpirry-'.$datos['desde'].'_a_'.$datos['hasta'];
+
+        if ($request->query('formato') === 'pdf') {
+            return response($exportador->pdf($datos), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="'.$nombre.'.pdf"',
+                'Cache-Control' => 'no-store',
+            ]);
+        }
+
+        return response($exportador->xlsx($datos), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="'.$nombre.'.xlsx"',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    /** Rango permitido: 7, 30 o 90 días (30 por defecto). */
+    private function dias(Request $request): int
+    {
+        $dias = (int) $request->query('dias', 30);
+
+        return in_array($dias, [7, 30, 90], true) ? $dias : 30;
+    }
+
+    /** Todas las estadísticas del periodo; las usan la API JSON y las exportaciones. */
+    private function datos(int $dias): array
+    {
         $desde = Carbon::now()->subDays($dias - 1)->startOfDay();
 
-        return response()->json([
+        return [
             'rango_dias' => $dias,
+            'desde' => $desde->toDateString(),
+            'hasta' => Carbon::now()->toDateString(),
             'resumen' => $this->resumen($desde),
             'ventas_por_dia' => $this->ventasPorDia($desde, $dias),
             'pedidos_por_estado' => $this->pedidosPorEstado($desde),
             'productos_top' => $this->productosTop($desde),
             'usuarios_por_rol' => $this->usuariosPorRol(),
             'horarios_pico' => $this->horariosPico($desde),
-        ]);
+        ];
     }
 
     /**

@@ -53,10 +53,14 @@
 <div class="chart-card" style="margin-bottom:18px;">
     <div class="chart-card-head">
         <h3>Ventas por día</h3>
-        <div class="period-select" id="periodSelect">
-            <button type="button" data-dias="7">7 días</button>
-            <button type="button" data-dias="30" class="active">30 días</button>
-            <button type="button" data-dias="90">90 días</button>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <div class="period-select" id="periodSelect">
+                <button type="button" data-dias="7">7 días</button>
+                <button type="button" data-dias="30" class="active">30 días</button>
+                <button type="button" data-dias="90">90 días</button>
+            </div>
+            <a id="btnExcel" href="#" style="padding:7px 12px; border-radius:8px; background:#16a34a; color:#fff; font-size:13px; font-weight:600; text-decoration:none;">⬇ Excel</a>
+            <a id="btnPdf" href="#" style="padding:7px 12px; border-radius:8px; background:#dc2626; color:#fff; font-size:13px; font-weight:600; text-decoration:none;">⬇ PDF</a>
         </div>
     </div>
     <div class="chart-wrap">
@@ -102,7 +106,14 @@
 <script>
 (function () {
     const apiUrl = '{{ route('admin.api.estadisticas') }}';
+    const exportUrl = '{{ route('admin.api.estadisticas.exportar') }}';
     let charts = {};
+
+    // Los botones de exportación siguen el periodo elegido (7 / 30 / 90 días).
+    function actualizarEnlacesExportar(dias) {
+        document.getElementById('btnExcel').href = exportUrl + '?formato=xlsx&dias=' + dias;
+        document.getElementById('btnPdf').href = exportUrl + '?formato=pdf&dias=' + dias;
+    }
 
     function destroyCharts() {
         Object.values(charts).forEach(c => c?.destroy());
@@ -114,6 +125,7 @@
     }
 
     function cargar(dias) {
+        actualizarEnlacesExportar(dias);
         fetch(apiUrl + '?dias=' + dias)
             .then(r => r.json())
             .then(data => render(data));

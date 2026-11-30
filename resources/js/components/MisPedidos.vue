@@ -144,12 +144,20 @@
                     <div class="mp-payment">
                         <div>
                             <span>Forma de pago</span>
-                            <strong>{{ capitalizar(pedido.forma_pago) }}</strong>
+                            <strong>{{ pedido.forma_pago_label || capitalizar(pedido.forma_pago) }}</strong>
                         </div>
                         <div class="mp-total">
                             <span>Total del pedido</span>
                             <strong>{{ dinero(pedido.total) }}</strong>
                         </div>
+                    </div>
+
+                    <!-- Pago en línea pendiente / factura del pedido pagado -->
+                    <div v-if="pedido.pagar_url || pedido.factura_url"
+                        style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;">
+                        <a v-if="pedido.pagar_url" class="mp-btn-seguimiento" :href="pedido.pagar_url">💳 Pagar ahora</a>
+                        <a v-if="pedido.factura_url" class="mp-btn-seguimiento" :href="pedido.factura_url"
+                            target="_blank" rel="noopener">🧾 Ver factura {{ pedido.factura_numero }}</a>
                     </div>
 
                     <details class="mp-history">
