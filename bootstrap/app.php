@@ -31,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Wompi no puede enviar token CSRF; el webhook se autentica con la firma del evento.
         $middleware->validateCsrfTokens(except: ['wompi/webhook']);
+
+        $middleware->appendToGroup('web', \App\Http\Middleware\EnsureEmailIsVerified::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
 

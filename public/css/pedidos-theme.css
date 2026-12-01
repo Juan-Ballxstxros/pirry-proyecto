@@ -1,0 +1,148 @@
+/* ==========================================================================
+   EL PIRRY — Mis pedidos (tema)
+   Adapta el componente MisPedidos.vue a la identidad del inicio sin tocar
+   su código: se escribe con prefijo body.pedidos-page para ganar en
+   especificidad a los estilos "scoped" del componente.
+   Cambios: paleta amarilla/negra → naranja Pirry, tipografía Poppins,
+   tarjetas redondeadas con animación de entrada, y se ocultan la barra
+   y el pie propios del componente (la tienda ya tiene barra y footer).
+   ========================================================================== */
+
+body.pedidos-page { background: var(--hp-cream); }
+
+/* La barra y el pie internos duplicaban la marca: ya los da el layout */
+body.pedidos-page .mp-header,
+body.pedidos-page .mp-footer { display: none; }
+
+body.pedidos-page .mp-page,
+body.pedidos-page .mp-page * { font-family: var(--hp-font); }
+
+body.pedidos-page .mp-page {
+  position: relative; overflow: hidden; min-height: 0; color: var(--hp-ink);
+  background: linear-gradient(180deg, var(--hp-cream) 0%, #fff 100%);
+}
+body.pedidos-page .mp-page::before,
+body.pedidos-page .mp-page::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+body.pedidos-page .mp-page::before { width: 420px; height: 420px; top: -160px; right: -120px; background: radial-gradient(circle, rgba(255, 140, 66, .16), transparent 70%); }
+body.pedidos-page .mp-page::after { width: 320px; height: 320px; bottom: -120px; left: -100px; background: radial-gradient(circle, rgba(255, 107, 0, .1), transparent 70%); }
+
+body.pedidos-page .mp-container { position: relative; z-index: 1; width: min(100% - 36px, 960px); padding: 56px 0 90px; }
+
+/* ---------- Encabezado ---------- */
+body.pedidos-page .mp-eyebrow {
+  display: inline-block; padding: 6px 16px; border-radius: 50px; font-size: 12px; font-weight: 700; letter-spacing: 1.6px;
+  color: var(--hp-orange-2); background: #ffe9d6;
+}
+body.pedidos-page .mp-intro h1 { margin: 12px 0 8px; font-size: clamp(32px, 5vw, 48px); font-weight: 800; letter-spacing: -1px; color: var(--hp-ink); }
+body.pedidos-page .mp-intro h1 span { color: var(--hp-orange-2); }
+body.pedidos-page .mp-intro p { color: var(--hp-text); font-size: 15px; }
+
+body.pedidos-page .mp-refresh {
+  padding: 12px 22px; border: 2px solid #f1e2d3; border-radius: 50px; background: #fff; color: var(--hp-ink-2); font-weight: 600;
+  box-shadow: 0 4px 14px rgba(60, 30, 10, .06); transition: transform .2s ease, background .2s ease, border-color .2s ease, color .2s ease;
+}
+body.pedidos-page .mp-refresh:hover { background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2)); border-color: transparent; color: #fff; transform: translateY(-2px); }
+body.pedidos-page .mp-update-time { color: #a8998c; }
+
+/* ---------- Tarjetas de pedido ---------- */
+body.pedidos-page .mp-orders { gap: 28px; }
+body.pedidos-page .mp-card {
+  border: 1px solid var(--hp-line); border-radius: 26px; background: #fff;
+  box-shadow: 0 12px 36px rgba(60, 30, 10, .08);
+  animation: hpCardIn .6s cubic-bezier(.2, .7, .2, 1) both;
+  transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+}
+body.pedidos-page .mp-card:nth-child(2) { animation-delay: .08s; }
+body.pedidos-page .mp-card:nth-child(3) { animation-delay: .16s; }
+body.pedidos-page .mp-card:nth-child(n+4) { animation-delay: .22s; }
+body.pedidos-page .mp-card:hover { transform: translateY(-4px); border-color: #ffd0a8; box-shadow: 0 24px 50px rgba(255, 107, 0, .16); }
+@keyframes hpCardIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+body.pedidos-page .mp-card-top { background: linear-gradient(135deg, #fff 0%, var(--hp-cream) 100%); }
+body.pedidos-page .mp-card-top h2 { font-weight: 800; color: var(--hp-ink); }
+body.pedidos-page .mp-order-label { color: #b3a395; }
+body.pedidos-page .mp-section-label { color: var(--hp-orange-2); }
+body.pedidos-page .mp-date { color: #a8998c; }
+
+/* Estados (la semántica de color se conserva: verde entregado, rojo cancelado) */
+body.pedidos-page .mp-badge { background: #ffe9d6; color: #c2550a; font-size: 11.5px; padding: 9px 15px; }
+body.pedidos-page .mp-badge-entregado { background: #e5f6eb; color: #247541; }
+body.pedidos-page .mp-badge-cancelado { background: #ffe9e9; color: #b12b2b; }
+body.pedidos-page .mp-badge-en_camino,
+body.pedidos-page .mp-badge-listo { background: #e9f1ff; color: #285a9c; }
+
+/* ---------- Progreso ---------- */
+body.pedidos-page .mp-progress-section { border-top: 1px solid var(--hp-line); }
+body.pedidos-page .mp-current-info h3 { font-weight: 800; }
+body.pedidos-page .mp-current-info p { color: var(--hp-text); font-size: 12.5px; }
+body.pedidos-page .mp-progress-number {
+  font-weight: 800; background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+body.pedidos-page .mp-progress-track { height: 10px; background: #f6ebe0; }
+body.pedidos-page .mp-progress-fill {
+  background: linear-gradient(90deg, var(--hp-orange), var(--hp-orange-2));
+  box-shadow: 0 0 14px rgba(255, 107, 0, .45);
+}
+
+/* ---------- Línea de tiempo ---------- */
+body.pedidos-page .mp-timeline::before { background: #f1e2d3; }
+body.pedidos-page .mp-timeline-marker { border-color: #f1e2d3; color: #b3a395; }
+body.pedidos-page .mp-timeline-content strong { color: #b3a395; }
+body.pedidos-page .mp-timeline-content small { color: #c3b6aa; }
+body.pedidos-page .mp-step-active .mp-timeline-marker {
+  background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2)); border-color: var(--hp-orange); color: #fff;
+  box-shadow: 0 0 0 5px rgba(255, 140, 66, .22); animation: hpStepPulse 2s ease-in-out infinite;
+}
+body.pedidos-page .mp-step-active .mp-timeline-content strong { color: var(--hp-orange-2); }
+@keyframes hpStepPulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(255, 140, 66, .22); } 50% { box-shadow: 0 0 0 9px rgba(255, 140, 66, .08); } }
+
+/* ---------- Productos y pago ---------- */
+body.pedidos-page .mp-divider { background: var(--hp-line); }
+body.pedidos-page .mp-section-heading h3 { font-weight: 800; }
+body.pedidos-page .mp-product { border-bottom: 1px solid #f7ede3; }
+body.pedidos-page .mp-product-quantity { background: #ffe9d6; color: var(--hp-orange-2); border-radius: 12px; font-weight: 700; }
+body.pedidos-page .mp-product-info small { color: #a8998c; }
+body.pedidos-page .mp-payment { background: var(--hp-cream); border: 1px solid var(--hp-line); border-radius: 18px; }
+body.pedidos-page .mp-payment span { color: #a8998c; }
+body.pedidos-page .mp-payment .mp-total strong { color: var(--hp-orange-2); font-weight: 800; }
+
+/* Botones dentro de la tarjeta (pagar / factura / seguimiento) */
+body.pedidos-page .mp-btn-seguimiento {
+  display: inline-block; text-decoration: none; color: #fff; font-weight: 600;
+  padding: 11px 22px; border-radius: 50px; font-size: 14px; background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2));
+  box-shadow: 0 8px 20px rgba(255, 107, 0, .35); transition: transform .2s ease, box-shadow .2s ease;
+}
+body.pedidos-page .mp-btn-seguimiento:hover { text-decoration: none; transform: translateY(-2px); box-shadow: 0 12px 26px rgba(255, 107, 0, .45); color: #fff; }
+
+/* ---------- Historial ---------- */
+body.pedidos-page .mp-history { border-top: 1px solid var(--hp-line); }
+body.pedidos-page .mp-history-count { background: #ffe9d6; color: var(--hp-orange-2); font-weight: 700; }
+body.pedidos-page .mp-history-dot { background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2)); }
+body.pedidos-page .mp-history-item p { color: var(--hp-text); }
+body.pedidos-page .mp-history-item small { color: #a8998c; }
+
+/* ---------- Estados vacío / carga / error ---------- */
+body.pedidos-page .mp-state { border: 2px dashed #f1e2d3; border-radius: 26px; background: #fff; }
+body.pedidos-page .mp-state h3 { font-weight: 800; }
+body.pedidos-page .mp-state p { color: var(--hp-text); }
+body.pedidos-page .mp-loader { border-color: #f6ebe0; border-top-color: var(--hp-orange-2); }
+body.pedidos-page .mp-empty-icon,
+body.pedidos-page .mp-state-icon { background: linear-gradient(135deg, #ffe9d6, #ffd0a8); color: var(--hp-orange-2); border-radius: 24px; }
+body.pedidos-page .mp-state-error .mp-state-icon { background: #ffe9e9; color: #b12b2b; }
+body.pedidos-page .mp-primary {
+  padding: 13px 28px; border-radius: 50px; font-weight: 600; color: #fff; border: 0; cursor: pointer;
+  background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2)); box-shadow: 0 10px 24px rgba(255, 107, 0, .38);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+body.pedidos-page .mp-primary:hover { background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2)); color: #fff; transform: translateY(-2px); box-shadow: 0 14px 30px rgba(255, 107, 0, .48); }
+
+@media (max-width: 600px) {
+  body.pedidos-page .mp-container { padding: 36px 0 70px; }
+  body.pedidos-page .mp-card { border-radius: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.pedidos-page .mp-card,
+  body.pedidos-page .mp-step-active .mp-timeline-marker { animation: none; }
+}

@@ -32,7 +32,10 @@ class FacturaService
         'daviplata' => 'Daviplata',
     ];
 
-    public function __construct(private GmailMailer $mailer) {}
+    public function __construct(
+        private GmailMailer $mailer,
+        private NotificacionesClient $notificaciones,
+    ) {}
 
     /**
      * Datos de la factura, compartidos por el correo y el PDF.
@@ -137,11 +140,21 @@ class FacturaService
             'mime' => 'application/pdf',
         ]];
 
-        $this->mailer->send(
-            $pedido->usuario->correo,
-            'Factura '.$pedido->factura_numero.' - '.config('app.name', 'El Pirry'),
-            $html,
-            $adjuntos
-        );
+        $correo = $pedido->usuario->correo;
+        $asunto = 'Factura '.$pedido->factura_numero.' - '.config('app.name', 'El Pirry');
+
+        // Preferido: el microservicio de notificaciones (cola + reintentos).
+        if ($this->notificaciones->configurado()) {
+            try {
+                $this->notificaciones->enviarCorreo($correo, $asunto, $html, $adjuntos, $pedido->factura_numero);
+
+                return;
+            } catch (Throwable $e) {
+                // Si el microservicio está caído, la factura no se pierde: se envía directo.
+                Log::warning('Microservicio de notificaciones no disponible; se envía directo con Gmail: '.$e->getMessage());
+            }
+        }
+
+        $this->mailer->send($correo, $asunto, $html, $adjuntos);
     }
 }

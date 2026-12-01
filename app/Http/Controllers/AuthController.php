@@ -75,7 +75,7 @@ $request->session()->regenerate();
         $request->validate([
             'nombre' => 'required|string|max:100',
             'documento' => 'required|string|max:50',
-            'correo' => 'required|email|unique:usuarios,correo',
+            'correo' => ['required', 'email', 'max:254', 'unique:usuarios,correo', new \App\Rules\CorreoReal],
             'usuario' => 'required|string|max:50|unique:usuarios,usuario',
             'contrasena' => [
                 'required',

@@ -23,6 +23,13 @@ return [
         ],
     ],
 
+    // Microservicio de notificaciones (carpeta pirry-notificaciones). Si estas dos
+    // variables están vacías, Laravel envía los correos directamente con Gmail.
+    'notificaciones' => [
+        'url' => env('NOTIFICACIONES_URL'),
+        'token' => env('NOTIFICACIONES_TOKEN'),
+    ],
+
     // Pasarela de pagos PayPal. PayPal cobra en USD: cop_por_usd es la tasa de cambio.
     'paypal' => [
         'env' => env('PAYPAL_ENV', 'sandbox'), // sandbox | live
