@@ -29,6 +29,14 @@ Route::get('/registro', [AuthController::class, 'showRegister'])->name('register
 Route::post('/registro', [AuthController::class, 'register'])->name('register.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Verificacion de correo (codigo de 6 digitos). Solo para usuarios con sesion.
+Route::middleware('auth.session')->prefix('verificar-correo')->group(function () {
+    Route::get('/', [\App\Http\Controllers\VerificacionCorreoController::class, 'aviso'])->name('verificacion.aviso');
+    Route::post('/', [\App\Http\Controllers\VerificacionCorreoController::class, 'verificar'])->middleware('throttle:10,1')->name('verificacion.verificar');
+    Route::post('/reenviar', [\App\Http\Controllers\VerificacionCorreoController::class, 'reenviar'])->middleware('throttle:6,1')->name('verificacion.reenviar');
+    Route::post('/cambiar', [\App\Http\Controllers\VerificacionCorreoController::class, 'cambiarCorreo'])->middleware('throttle:5,1')->name('verificacion.cambiar');
+});
+
 // Recuperación de contraseña (RF-017/018) — envío vía API externa de correo
 Route::get('/recuperar-password', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
 Route::post('/recuperar-password', [PasswordResetController::class, 'sendResetLink'])->name('password.email');

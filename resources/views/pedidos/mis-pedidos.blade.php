@@ -1,6 +1,11 @@
 @extends('layouts.store')
 
 @section('title', 'Mis pedidos - El Pirry')
+@section('body_class', 'pedidos-page')
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/pedidos-theme.css') }}">
+@endpush
 
 @section('content')
 <section class="seccion-pedidos">

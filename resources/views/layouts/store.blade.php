@@ -8,9 +8,13 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/index.css') }}">
 <link rel="stylesheet" href="{{ asset('css/toast.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/store-theme.css') }}">
 @stack('styles')
 </head>
-<body>
+<body class="@yield('body_class')">
 
 <nav class="navbar navbar-expand-lg navbar-dark sticky-top" style="background: linear-gradient(90deg,#ff8c42,#e6702a);">
   <div class="container">
@@ -24,7 +28,7 @@
         <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#Productos">Menú</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#Nosotros">Nosotros</a></li>
         @auth
-          <li class="nav-item"><a class="nav-link" href="{{ route('mis-pedidos') }}">Mis pedidos</a></li>
+          <li class="nav-item"><a class="nav-link {{ request()->routeIs('mis-pedidos') ? 'is-active' : '' }}" href="{{ route('mis-pedidos') }}">Mis pedidos</a></li>
         @endauth
         <li class="nav-item">
           <a href="#" onclick="verCarrito(); return false;" class="nav-link cart-nav-btn" title="Ver carrito">🛒 <span id="navCartCount">0</span></a>

@@ -1,6 +1,7 @@
 @extends('layouts.store')
 
 @section('title', 'Resultado del pago - El Pirry')
+@section('body_class', 'pagos-page')
 
 @php
     $estadoPago = $pedido?->estado_pago ?? 'pendiente';

@@ -1,0 +1,197 @@
+/* ==========================================================================
+   EL PIRRY — Tema compartido de la tienda
+   Se carga desde layouts/store.blade.php, así que unifica el aspecto de
+   todas las páginas de cliente (inicio, mis pedidos, resultado de pago):
+   barra superior, modales, botones, formularios, avisos y pie de página.
+   Solo CSS: no cambia ninguna lógica ni ningún componente Vue.
+   Paleta: naranja #ff8c42 / #ff6b00 · tinta #1c1410 · crema #fff8f0
+   ========================================================================== */
+
+:root {
+  --hp-orange: #ff8c42;
+  --hp-orange-2: #ff6b00;
+  --hp-orange-dark: #e6702a;
+  --hp-cream: #fff8f0;
+  --hp-ink: #1c1410;
+  --hp-ink-2: #2c211a;
+  --hp-text: #5b514a;
+  --hp-line: #f3e6d8;
+  --hp-radius: 22px;
+  --hp-font: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --hp-nav-h: 72px;
+}
+
+body { font-family: var(--hp-font); }
+
+/* ==========================================================================
+   BARRA SUPERIOR
+   ========================================================================== */
+nav.navbar {
+  padding: 12px 0;
+  min-height: var(--hp-nav-h);
+  box-shadow: 0 6px 24px rgba(230, 112, 42, .28);
+  transition: box-shadow .3s ease;
+}
+nav.navbar, nav.navbar * { font-family: var(--hp-font); }
+
+/* Marca: logotipo con emoji dentro de un cuadro de cristal */
+nav.navbar .navbar-brand {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 1.55rem !important; font-weight: 800; letter-spacing: -.5px; color: #fff;
+}
+nav.navbar .navbar-brand::before {
+  content: '🍔'; width: 42px; height: 42px; border-radius: 13px; font-size: 22px; letter-spacing: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .35);
+  box-shadow: 0 6px 14px rgba(120, 50, 0, .25); transition: transform .35s ease;
+}
+nav.navbar .navbar-brand:hover::before { transform: rotate(-10deg) scale(1.08); }
+
+/* Enlaces como "píldoras" */
+nav.navbar .navbar-nav .nav-link {
+  font-size: 14.5px; font-weight: 500; color: rgba(255, 255, 255, .92);
+  padding: 8px 16px; border-radius: 50px; transition: background .25s ease, color .25s ease;
+}
+nav.navbar .navbar-nav .nav-link:hover { background: rgba(255, 255, 255, .18); color: #fff; }
+nav.navbar .navbar-nav .nav-link.is-active { background: rgba(255, 255, 255, .27); color: #fff; font-weight: 600; }
+
+/* Botón del carrito con burbuja de cantidad */
+nav.navbar .navbar-nav .cart-nav-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .4);
+}
+nav.navbar .navbar-nav .cart-nav-btn:hover { background: #fff; color: var(--hp-orange-dark); }
+nav.navbar #navCartCount {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 50px; font-size: 12px; font-weight: 700; line-height: 1; color: var(--hp-orange-dark); background: #fff;
+}
+nav.navbar .cart-nav-btn:hover #navCartCount { color: #fff; background: var(--hp-orange-2); }
+
+/* Botones de sesión / paneles */
+nav.navbar .btn-light {
+  border: 0; border-radius: 50px; padding: 8px 18px; font-size: 13.5px; font-weight: 600; color: var(--hp-orange-dark);
+  box-shadow: 0 4px 14px rgba(120, 50, 0, .18); transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+}
+nav.navbar .btn-light:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(120, 50, 0, .28); background: #fff; color: var(--hp-orange-2); }
+nav.navbar .user-greet { color: rgba(255, 255, 255, .85) !important; font-size: 13.5px; margin-right: 4px; }
+
+nav.navbar .navbar-toggler { border: 1px solid rgba(255, 255, 255, .55); border-radius: 12px; padding: 6px 10px; }
+nav.navbar .navbar-toggler:focus { box-shadow: 0 0 0 3px rgba(255, 255, 255, .3); }
+
+@media (max-width: 991.98px) {
+  nav.navbar .navbar-collapse { padding: 14px 0 6px; }
+  nav.navbar .navbar-nav { gap: 6px !important; }
+  nav.navbar .navbar-nav .nav-link { padding: 10px 16px; }
+  nav.navbar .navbar-nav .cart-nav-btn { align-self: flex-start; }
+}
+
+/* Contador del carrito: pequeño "latido" cuando cambia */
+#carrito-badge, .cart-nav-btn { transition: transform .2s ease; }
+
+/* ==========================================================================
+   BOTÓN FLOTANTE DEL CARRITO
+   ========================================================================== */
+#carrito-badge {
+  display: flex; align-items: center; gap: 8px; padding: 13px 22px; font-family: var(--hp-font); font-size: 15px;
+  background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2));
+  box-shadow: 0 12px 28px rgba(255, 107, 0, .45); border: 2px solid rgba(255, 255, 255, .45);
+}
+#carrito-badge:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 16px 34px rgba(255, 107, 0, .55); }
+
+/* ==========================================================================
+   MODALES (carrito, producto, inicio de sesión)
+   ========================================================================== */
+.modal { background: rgba(28, 20, 16, .55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 1100; }
+.modal[style*="flex"] .modal-content { animation: hpModalIn .32s cubic-bezier(.2, .8, .2, 1); }
+@keyframes hpModalIn { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+
+.modal-content {
+  font-family: var(--hp-font); max-width: 540px; padding: 30px; border-radius: 26px;
+  border: 1px solid var(--hp-line); box-shadow: 0 34px 90px rgba(0, 0, 0, .38);
+}
+.modal-content * { font-family: var(--hp-font); }
+.modal-content h3 { font-size: 22px; font-weight: 800; color: var(--hp-ink); margin-bottom: 14px; }
+.modal-content label { font-size: 13px; font-weight: 600; color: var(--hp-ink-2); }
+
+.modal-content input[type="text"],
+.modal-content input[type="number"],
+.modal-content select,
+.modal-content textarea,
+.form-pago select {
+  padding: 11px 14px; border: 2px solid #f1e2d3; border-radius: 14px; background: #fffdfb; color: var(--hp-ink);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.modal-content input:focus, .modal-content select:focus, .modal-content textarea:focus, .form-pago select:focus {
+  outline: none; border-color: var(--hp-orange); box-shadow: 0 0 0 4px rgba(255, 140, 66, .15);
+}
+.form-pago select { width: 100%; font-size: 14px; }
+.form-pago label { color: var(--hp-ink-2); }
+.mp-pago-nota { display: block; margin-top: 8px; color: var(--hp-text); line-height: 1.5; }
+
+/* Carrito: tabla y controles de cantidad */
+#contenidoCarrito table { margin-bottom: 4px; }
+#contenidoCarrito th { padding: 6px 8px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #a8998c; border-bottom: 2px solid var(--hp-line); }
+#contenidoCarrito td { border-bottom: 1px solid #f7ede3; font-weight: 500; color: var(--hp-ink-2); }
+.modal-content #contenidoCarrito .qty-controls button {
+  width: 30px; height: 30px; border-radius: 50%; font-size: 16px; line-height: 1;
+  background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2)); transition: transform .15s ease, box-shadow .15s ease;
+}
+.modal-content #contenidoCarrito .qty-controls button:hover { background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2)); transform: scale(1.12); box-shadow: 0 6px 14px rgba(255, 107, 0, .4); }
+.modal-content #contenidoCarrito .qty-controls span { min-width: 22px; text-align: center; font-weight: 700; }
+.modal-content .btn-del-small { flex: 0 0 auto; padding: 6px 10px; border-radius: 50px; background: #fdecec; color: #b12b2b; }
+.modal-content .btn-del-small:hover { background: #dc3545; color: #fff; }
+
+/* Botones de los modales */
+.modal-buttons { gap: 12px; flex-wrap: wrap; }
+.btn-save, .btn-cancel {
+  padding: 12px 24px; border-radius: 50px; font-size: 14.5px; font-weight: 600; cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+}
+.btn-save { background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2)); box-shadow: 0 8px 20px rgba(255, 107, 0, .35); }
+.btn-save:hover { background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2)); transform: translateY(-2px); box-shadow: 0 12px 26px rgba(255, 107, 0, .45); }
+.btn-save:disabled { opacity: .6; cursor: wait; transform: none; }
+.btn-cancel { background: #fff; color: var(--hp-ink-2); border: 2px solid #f1e2d3; }
+.btn-cancel:hover { background: #fff3e6; border-color: var(--hp-orange); color: var(--hp-orange-dark); }
+
+.btn-whatsapp { border-radius: 50px; font-size: 15px; box-shadow: 0 8px 20px rgba(37, 211, 102, .32); }
+.btn-whatsapp:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(37, 211, 102, .42); }
+
+.mp-confirm-box { border-radius: 18px; }
+
+/* Modal de autenticación */
+.btn-auth-login, .btn-auth-register { padding: 11px 24px; border-radius: 50px; font-weight: 600; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+.btn-auth-login { background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2)); box-shadow: 0 8px 20px rgba(255, 107, 0, .35); }
+.btn-auth-login:hover { opacity: 1; transform: translateY(-2px); }
+.btn-auth-register:hover { transform: translateY(-2px); }
+.modal-auth-icon { width: 76px; height: 76px; margin: 0 auto 10px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ffe9d6, #ffd0a8); }
+
+/* Imagen del producto (modal admin) */
+.btn-eliminar-imagen { border-radius: 50px; }
+
+/* ==========================================================================
+   AVISOS (toast) y confirmación — misma tipografía
+   ========================================================================== */
+.pirry-toast, .pirry-toast *, .pirry-confirm, .pirry-confirm * { font-family: var(--hp-font); }
+.pirry-toast { border-radius: 16px; }
+.pirry-confirm { border-radius: 26px; }
+
+/* ==========================================================================
+   Bootstrap dentro de la tienda (p. ej. página de resultado de pago)
+   ========================================================================== */
+body .btn-warning {
+  border: 0; border-radius: 50px; padding: 10px 24px; color: #fff;
+  background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2)); box-shadow: 0 8px 20px rgba(255, 107, 0, .35);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+body .btn-warning:hover, body .btn-warning:focus { color: #fff; background: linear-gradient(135deg, var(--hp-orange), var(--hp-orange-2)); transform: translateY(-2px); box-shadow: 0 12px 26px rgba(255, 107, 0, .45); }
+body .btn-outline-secondary { border-radius: 50px; padding: 10px 24px; border: 2px solid #f1e2d3; color: var(--hp-ink-2); }
+body .btn-outline-secondary:hover { background: #fff3e6; border-color: var(--hp-orange); color: var(--hp-orange-dark); }
+body.pagos-page { background: var(--hp-cream); }
+body.pagos-page .card { border-radius: 26px; box-shadow: 0 14px 40px rgba(60, 30, 10, .1) !important; border: 1px solid var(--hp-line) !important; }
+body.pagos-page h2 { font-family: var(--hp-font); font-weight: 800; color: var(--hp-ink); }
+
+/* ==========================================================================
+   PIE DE PÁGINA
+   ========================================================================== */
+footer, footer * { font-family: var(--hp-font); }
+.footer-box { border-radius: 20px; }
